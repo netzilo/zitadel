@@ -1727,7 +1727,7 @@
       },
       "PREVIEW": {
         "TITLE": "Login",
-        "SECOND": "login with your Zitadel-Account.",
+        "SECOND": "login with your Netzilo-Account.",
         "ERROR": "User could not be found!",
         "PRIMARYBUTTON": "next",
         "SECONDARYBUTTON": "register"

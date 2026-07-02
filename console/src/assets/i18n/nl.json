@@ -1722,7 +1722,7 @@
       },
       "PREVIEW": {
         "TITLE": "Login",
-        "SECOND": "login met uw Zitadel-Account.",
+        "SECOND": "login met uw Netzilo-Account.",
         "ERROR": "Gebruiker kon niet worden gevonden!",
         "PRIMARYBUTTON": "volgende",
         "SECONDARYBUTTON": "registreer"
