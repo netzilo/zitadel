@@ -32,20 +32,20 @@ func (l *Login) renderDeviceAuthUserCode(w http.ResponseWriter, r *http.Request,
 	l.renderer.RenderTemplate(w, r, translator, l.renderer.Templates[tmplDeviceAuthUserCode], data, nil)
 }
 
-func (l *Login) renderDeviceAuthAction(w http.ResponseWriter, r *http.Request, authReq *domain.AuthRequest, scopes []string) {
+// renderDeviceAuthAction asks the signed-in user to allow or deny the device.
+// It names the user, not the client id or the scopes, which mean nothing to
+// them, and warns that only a sign-in they started themselves is to be allowed:
+// a code someone else sends is how device sign-in is phished.
+func (l *Login) renderDeviceAuthAction(w http.ResponseWriter, r *http.Request, authReq *domain.AuthRequest) {
 	translator := l.getTranslator(r.Context(), authReq)
 	data := &struct {
 		baseData
 		AuthRequestID string
 		Username      string
-		ClientID      string
-		Scopes        []string
 	}{
 		baseData:      l.getBaseData(r, authReq, translator, "DeviceAuth.Title", "DeviceAuth.Action.Description", "", ""),
 		AuthRequestID: authReq.ID,
 		Username:      authReq.UserName,
-		ClientID:      authReq.ApplicationID,
-		Scopes:        scopes,
 	}
 
 	l.renderer.RenderTemplate(w, r, translator, l.renderer.Templates[tmplDeviceAuthAction], data, nil)
@@ -166,7 +166,7 @@ func (l *Login) handleDeviceAuthAction(w http.ResponseWriter, r *http.Request) {
 	case deviceAuthDenied:
 		_, err = l.command.CancelDeviceAuth(r.Context(), authDev.DeviceCode, domain.DeviceAuthCanceledDenied)
 	default:
-		l.renderDeviceAuthAction(w, r, authReq, authDev.Scopes)
+		l.renderDeviceAuthAction(w, r, authReq)
 		return
 	}
 	if err != nil {

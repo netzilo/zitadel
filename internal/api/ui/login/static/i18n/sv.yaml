@@ -393,8 +393,8 @@ DeviceAuth:
     ButtonNext: Fortsätt
   Action:
     Description: Tillgång för hårdvaruenhet.
-    GrantDevice: Du kommer ge tillgång för hårdvaruenhet
-    AccessToScopes: till följande scopes
+    Question: en enhet vill logga in med ditt konto.
+    Warning: Tillåt bara om du själv har startat den här inloggningen, på en enhet du litar på.
     Button:
       Allow: Tillåt
       Deny: Neka

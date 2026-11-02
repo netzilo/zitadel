@@ -393,8 +393,8 @@ DeviceAuth:
     ButtonNext: Volgende
   Action:
     Description: Verleen apparaattoegang.
-    GrantDevice: u staat op het punt om apparaat
-    AccessToScopes: toegang te verlenen tot de volgende scopes
+    Question: een apparaat vraagt om in te loggen met je account.
+    Warning: Sta dit alleen toe als je deze aanmelding zelf hebt gestart, op een apparaat dat je vertrouwt.
     Button:
       Allow: Toestaan
       Deny: Weigeren

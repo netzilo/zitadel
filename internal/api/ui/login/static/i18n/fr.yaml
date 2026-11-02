@@ -394,8 +394,8 @@ DeviceAuth:
     ButtonNext: Suivant
   Action:
     Description: Accordez l'accès à l'appareil.
-    GrantDevice: vous êtes sur le point d'accorder un appareil
-    AccessToScopes: accès aux périmètres suivants
+    Question: un appareil demande à se connecter avec votre compte.
+    Warning: N'autorisez que si vous avez lancé cette connexion vous-même, sur un appareil de confiance.
     Button:
       Allow: Autoriser
       Deny: Refuser

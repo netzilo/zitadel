@@ -386,6 +386,24 @@ ExternalNotFound:
   Hungarian: Magyar
   Turkish: Türkçe
   
+DeviceAuth:
+  Title: Autorización del dispositivo
+  UserCode:
+    Label: Código
+    Description: Introduce el código que se muestra en el dispositivo en el que inicias sesión.
+    ButtonNext: Siguiente
+  Action:
+    Description: Concede acceso al dispositivo.
+    Question: un dispositivo solicita iniciar sesión con tu cuenta.
+    Warning: Permítelo solo si iniciaste este inicio de sesión tú mismo, en un dispositivo de confianza.
+    Button:
+      Allow: Permitir
+      Deny: Denegar
+  Done:
+    Description: Hecho.
+    Approved: Autorización del dispositivo aprobada. Ya puedes volver al dispositivo.
+    Denied: Autorización del dispositivo denegada. Ya puedes volver al dispositivo.
+
 Footer:
   PoweredBy: Powered By
   Tos: TDS
@@ -498,5 +516,7 @@ Errors:
   Org:
     LoginPolicy:
       RegistrationNotAllowed: El registro no está permitido
+  DeviceAuth:
+    NotExisting: Este código no existe
 
 optional: (opcional)

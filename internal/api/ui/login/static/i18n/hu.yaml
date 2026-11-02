@@ -356,8 +356,8 @@ DeviceAuth:
     ButtonNext: Következő
   Action:
     Description: Eszköz hozzáférés engedélyezése.
-    GrantDevice: az eszközhöz való hozzáférést engedélyezed
-    AccessToScopes: hozzáférés az alábbi tartományokhoz
+    Question: egy eszköz szeretne bejelentkezni a fiókoddal.
+    Warning: Csak akkor engedélyezd, ha ezt a bejelentkezést te magad indítottad, megbízható eszközön.
     Button:
       Allow: Engedélyez
       Deny: Megtagad
