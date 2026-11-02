@@ -402,13 +402,13 @@ ExternalNotFound:
 DeviceAuth:
   Title: Cihaz Yetkilendirme
   UserCode:
-    Label: Kullanıcı Kodu
-    Description: Cihazda sunulan kullanıcı kodunu girin.
+    Label: Kod
+    Description: Oturum açtığınız cihazda gösterilen kodu girin.
     ButtonNext: İleri
   Action:
-    Description: Cihaz erişimi verin.
-    GrantDevice: cihaza yetki vermek üzeresiniz
-    AccessToScopes: aşağıdaki kapsam alanlarına erişim
+    Description: Cihaza erişim verin.
+    Question: bir cihaz hesabınızla oturum açmak istiyor.
+    Warning: Yalnızca bu oturum açmayı kendiniz başlattıysanız ve cihaza güveniyorsanız izin verin.
     Button:
       Allow: İzin Ver
       Deny: Reddet
@@ -535,6 +535,6 @@ Errors:
     LoginPolicy:
       RegistrationNotAllowed: Kayıt olmasına izin verilmiyor
   DeviceAuth:
-    NotExisting: Kullanıcı Kodu mevcut değil
+    NotExisting: Bu kod mevcut değil
 
 optional: (isteğe bağlı)

@@ -402,13 +402,13 @@ ExternalNotFound:
 DeviceAuth:
   Title: Device Authorization
   UserCode:
-    Label: User Code
-    Description: Enter the user code presented on the device.
+    Label: Code
+    Description: Enter the code shown on the device you are signing in.
     ButtonNext: Next
   Action:
     Description: Grant device access.
-    GrantDevice: you are about to grant device
-    AccessToScopes: access to the following scopes
+    Question: a device is asking to sign in with your account.
+    Warning: Allow only if you started this sign-in yourself, on a device you trust.
     Button:
       Allow: Allow
       Deny: Deny
@@ -535,6 +535,6 @@ Errors:
     LoginPolicy:
       RegistrationNotAllowed: Registration is not allowed
   DeviceAuth:
-    NotExisting: User Code doesn't exist
+    NotExisting: This code doesn't exist
 
 optional: (optional)

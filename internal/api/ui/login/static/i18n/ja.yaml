@@ -408,8 +408,8 @@ DeviceAuth:
     ButtonNext: 次
   Action:
     Description: デバイスへのアクセスを許可します。
-    GrantDevice: デバイスを許可しようとしています
-    AccessToScopes: 次のスコープへのアクセス
+    Question: デバイスがあなたのアカウントでサインインしようとしています。
+    Warning: このサインインを自分で開始し、信頼できるデバイスである場合にのみ許可してください。
     Button:
       Allow: 許可する
       Deny: 拒否

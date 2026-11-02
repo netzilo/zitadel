@@ -370,8 +370,8 @@ DeviceAuth:
     ButtonNext: Berikutnya
   Action:
     Description: Berikan akses perangkat.
-    GrantDevice: Anda akan memberikan perangkat
-    AccessToScopes: akses ke cakupan berikut
+    Question: sebuah perangkat meminta masuk dengan akun Anda.
+    Warning: Izinkan hanya jika Anda sendiri yang memulai proses masuk ini, di perangkat yang Anda percayai.
     Button:
       Allow: Mengizinkan
       Deny: Membantah

@@ -407,8 +407,8 @@ DeviceAuth:
     ButtonNext: Další
   Action:
     Description: Povolte přístup zařízení.
-    GrantDevice: chystáte se povolit zařízení
-    AccessToScopes: přístup k následujícím rozsahům
+    Question: zařízení žádá o přihlášení k vašemu účtu.
+    Warning: Povolte pouze v případě, že jste toto přihlášení zahájili sami, na zařízení, kterému důvěřujete.
     Button:
       Allow: Povolit
       Deny: Zamítnout

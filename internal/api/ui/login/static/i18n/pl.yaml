@@ -408,8 +408,8 @@ DeviceAuth:
     ButtonNext: Następny
   Action:
     Description: Przyznaj dostęp do urządzenia.
-    GrantDevice: zamierzasz przyznać urządzenie
-    AccessToScopes: dostęp do następujących zakresów
+    Question: urządzenie prosi o zalogowanie się na Twoje konto.
+    Warning: Zezwól tylko wtedy, gdy to logowanie rozpocząłeś samodzielnie, na zaufanym urządzeniu.
     Button:
       Allow: umożliwić
       Deny: zaprzeczyć

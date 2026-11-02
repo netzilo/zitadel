@@ -407,8 +407,8 @@ DeviceAuth:
     ButtonNext: 下一个
   Action:
     Description: 授予设备访问权限。
-    GrantDevice: 您即将授予设备
-    AccessToScopes: 访问以下范围
+    Question: 某个设备正在请求使用您的账户登录。
+    Warning: 仅当此登录由您本人发起且设备可信时才允许。
     Button:
       Allow: 允许
       Deny: 否定

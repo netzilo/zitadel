@@ -1,9 +1,8 @@
 {{template "main-top" .}}
 
 <h1>{{.Title}}</h1>
-<p>
-    {{.Username}}, {{t "DeviceAuth.Action.GrantDevice"}} {{.ClientID}} {{t "DeviceAuth.Action.AccessToScopes"}}: {{.Scopes}}.
-</p>
+<p><strong>{{.Username}}</strong>, {{t "DeviceAuth.Action.Question"}}</p>
+<p>{{t "DeviceAuth.Action.Warning"}}</p>
 <form method="POST">
     {{ .CSRF }}
     <input type="hidden" name="authRequestID" value="{{.AuthRequestID}}">

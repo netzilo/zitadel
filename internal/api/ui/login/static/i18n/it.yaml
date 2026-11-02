@@ -408,8 +408,8 @@ DeviceAuth:
     ButtonNext: prossimo
   Action:
     Description: Concedi l'accesso al dispositivo.
-    GrantDevice: stai per concedere il dispositivo
-    AccessToScopes: accesso ai seguenti ambiti
+    Question: un dispositivo chiede di accedere con il tuo account.
+    Warning: Consenti solo se hai avviato tu stesso questo accesso, su un dispositivo di cui ti fidi.
     Button:
       Allow: permettere
       Deny: negare
