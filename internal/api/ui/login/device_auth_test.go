@@ -39,11 +39,11 @@ func TestDeviceAuthPages(t *testing.T) {
 		usercode []string
 		action   []string
 	}{
-		{"en", []string{">Code<", "Enter the code shown on the device you are signing in."},
+		{"en", []string{"<h1>Device Authorization</h1>", ">Code<", "Enter the code shown on the device you are signing in."},
 			[]string{"<strong>user@example.com</strong>, a device is asking to sign in with your account.", "Allow only if you started this sign-in yourself, on a device you trust."}},
-		{"tr", []string{">Kod<", "Oturum açtığınız cihazda gösterilen kodu girin."},
-			[]string{"<strong>user@example.com</strong>, bir cihaz hesabınızla oturum açmak istiyor.", "Yalnızca bu oturum açmayı kendiniz başlattıysanız"}},
-		{"de", []string{">Gerätecode<", "Gib den auf dem Gerät angezeigten Code ein"},
+		{"tr", []string{"<h1>Cihaz Yetkilendirme</h1>", ">Kod<", "Oturum açtığınız cihazda gösterilen kodu girin."},
+			[]string{"<h1>Cihaz Yetkilendirme</h1>", "<strong>user@example.com</strong>, bir cihaz hesabınızla oturum açmak istiyor.", "Yalnızca bu oturum açmayı kendiniz başlattıysanız"}},
+		{"de", []string{"<h1>Gerät verbinden</h1>", ">Gerätecode<", "Gib den auf dem Gerät angezeigten Code ein"},
 			[]string{"<strong>user@example.com</strong>, ein Gerät möchte sich mit deinem Konto anmelden.", "Erlaube das nur, wenn du diese Anmeldung selbst gestartet hast"}},
 	}
 	// Every language has the texts: a missing one renders as its raw key.
