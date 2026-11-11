@@ -125,6 +125,9 @@ type NotifyUser struct {
 }
 
 func usersCheckPermission(ctx context.Context, users *Users, permissionCheck domain.PermissionCheck) {
+	// the memberships of the caller are the same for all users of an organisation,
+	// so they are resolved once per organisation instead of once per user
+	ctx = authz.WithPermissionMemo(ctx)
 	users.Users = slices.DeleteFunc(users.Users,
 		func(user *User) bool {
 			return userCheckPermission(ctx, user.ResourceOwner, user.ID, permissionCheck) != nil

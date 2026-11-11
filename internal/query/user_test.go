@@ -142,6 +142,65 @@ func TestUser_usersCheckPermission(t *testing.T) {
 	}
 }
 
+type membershipSearchCounter struct {
+	memberships map[string][]*authz.Membership
+	calls       map[string]int
+}
+
+func (m *membershipSearchCounter) SearchMyMemberships(_ context.Context, orgID string, _ bool) ([]*authz.Membership, error) {
+	m.calls[orgID]++
+	return m.memberships[orgID], nil
+}
+
+// TestUser_usersCheckPermission_membershipSearches uses the permission check of the API
+// and expects the memberships of the caller to be searched once per organisation of the listed users.
+func TestUser_usersCheckPermission_membershipSearches(t *testing.T) {
+	roleMappings := []authz.RoleMapping{
+		{Role: "ORG_OWNER", Permissions: []string{domain.PermissionUserRead}},
+		{Role: "ORG_PROJECT_VIEWER", Permissions: []string{"project.read"}},
+	}
+	resolver := &membershipSearchCounter{
+		memberships: map[string][]*authz.Membership{
+			"org1": {{MemberType: authz.MemberTypeOrganization, AggregateID: "org1", Roles: []string{"ORG_OWNER"}}},
+			"org2": {{MemberType: authz.MemberTypeOrganization, AggregateID: "org2", Roles: []string{"ORG_OWNER"}}},
+			// no user.read in org3
+			"org3": {{MemberType: authz.MemberTypeOrganization, AggregateID: "org3", Roles: []string{"ORG_PROJECT_VIEWER"}}},
+		},
+		calls: make(map[string]int),
+	}
+	checkPermission := func(ctx context.Context, permission, orgID, resourceID string) error {
+		return authz.CheckPermission(ctx, resolver, roleMappings, permission, orgID, resourceID)
+	}
+	ctx := authz.SetCtxData(context.Background(), authz.CtxData{UserID: "caller", OrgID: "org1"})
+
+	users := &Users{}
+	want := make([]*User, 0)
+	for i := 0; i < 100; i++ {
+		for _, orgID := range []string{"org1", "org2", "org3"} {
+			user := &User{ID: fmt.Sprintf("%s-user%d", orgID, i), ResourceOwner: orgID}
+			users.Users = append(users.Users, user)
+			if orgID != "org3" {
+				want = append(want, user)
+			}
+		}
+	}
+	// the caller is always allowed to read the own user
+	caller := &User{ID: "caller", ResourceOwner: "org3"}
+	users.Users = append(users.Users, caller)
+	want = append(want, caller)
+
+	usersCheckPermission(ctx, users, checkPermission)
+
+	require.Equal(t, want, users.Users)
+	assert.Equal(t, map[string]int{"org1": 1, "org2": 1, "org3": 1}, resolver.calls)
+
+	// a single check outside of a list searches the memberships each time
+	resolver.calls = make(map[string]int)
+	require.NoError(t, userCheckPermission(ctx, "org1", "org1-user1", checkPermission))
+	require.NoError(t, userCheckPermission(ctx, "org1", "org1-user2", checkPermission))
+	assert.Equal(t, map[string]int{"org1": 2}, resolver.calls)
+}
+
 func TestUser_userCheckPermission(t *testing.T) {
 	type args struct {
 		ctxData       string

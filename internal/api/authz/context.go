@@ -22,6 +22,7 @@ const (
 	dataKey               key = 2
 	allPermissionsKey     key = 3
 	instanceKey           key = 4
+	permissionMemoKey     key = 5
 )
 
 type CtxData struct {

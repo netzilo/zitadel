@@ -8,7 +8,7 @@ import (
 )
 
 func CheckPermission(ctx context.Context, resolver MembershipsResolver, roleMappings []RoleMapping, permission, orgID, resourceID string) (err error) {
-	requestedPermissions, _, err := getUserPermissions(ctx, resolver, permission, roleMappings, GetCtxData(ctx), orgID)
+	requestedPermissions, err := requestedUserPermissions(ctx, resolver, permission, roleMappings, orgID)
 	if err != nil {
 		return err
 	}
@@ -18,6 +18,27 @@ func CheckPermission(ctx context.Context, resolver MembershipsResolver, roleMapp
 	userPermissionSpan.EndWithError(err)
 
 	return err
+}
+
+// requestedUserPermissions returns the requested permission(s) of the authenticated user.
+// If the context was prepared using [WithPermissionMemo], the memberships are only searched once per permission and organisation.
+// Errors are never kept, a failed search is repeated on the next call.
+func requestedUserPermissions(ctx context.Context, resolver MembershipsResolver, requiredPerm string, roleMappings []RoleMapping, orgID string) ([]string, error) {
+	memo := permissionMemoFromCtx(ctx)
+	if memo == nil {
+		requestedPermissions, _, err := getUserPermissions(ctx, resolver, requiredPerm, roleMappings, GetCtxData(ctx), orgID)
+		return requestedPermissions, err
+	}
+	ctxData := GetCtxData(ctx)
+	if requestedPermissions, ok := memo.get(ctxData.UserID, requiredPerm, orgID); ok {
+		return requestedPermissions, nil
+	}
+	requestedPermissions, _, err := getUserPermissions(ctx, resolver, requiredPerm, roleMappings, ctxData, orgID)
+	if err != nil {
+		return nil, err
+	}
+	memo.set(ctxData.UserID, requiredPerm, orgID, requestedPermissions)
+	return requestedPermissions, nil
 }
 
 // getUserPermissions retrieves the memberships of the authenticated user (on instance and provided organisation level),
