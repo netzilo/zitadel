@@ -404,8 +404,9 @@ Caches:
       ConnMaxLifetime: -1
       # Enable TLS server authentication using the default system bundle.
       EnableTLS: false
-      # Disable set-lib on connect. Default is false.
-      DisableIndentity: false
+      # Disable set-lib (CLIENT SETINFO) on connect. Redis before 7.2 answers it with ERR,
+      # which opens the circuit breaker, so it is off.
+      DisableIndentity: true
       # Add suffix to client name. Default is empty.
       IdentitySuffix: ""
       # Implementation of [Circuit Breaker Pattern](https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)?redirectedfrom=MSDN)

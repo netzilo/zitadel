@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
+	"github.com/redis/go-redis/v9/maintnotifications"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -184,4 +185,15 @@ func TestNewConnector(t *testing.T) {
 		})
 		require.Error(t, err)
 	})
+}
+
+func TestOptions_maintNotificationsDisabled(t *testing.T) {
+	opts := optionsFromConfig(Config{Addr: "localhost:6379"})
+	if assert.NotNil(t, opts.MaintNotificationsConfig) {
+		assert.Equal(t, maintnotifications.ModeDisabled, opts.MaintNotificationsConfig.Mode)
+	}
+	urlOpts, err := optionsFromURL(Config{URL: "redis://localhost:6379"})
+	if assert.NoError(t, err) && assert.NotNil(t, urlOpts.MaintNotificationsConfig) {
+		assert.Equal(t, maintnotifications.ModeDisabled, urlOpts.MaintNotificationsConfig.Mode)
+	}
 }
