@@ -73,7 +73,6 @@ jobs:
           labels: ${{ env.default_labels }}
           tags: |
             type=sha,prefix=,suffix=,format=long
-            type=raw,value=latest,enable={{is_default_branch}}
       - name: Build and push the scratch image
         uses: docker/build-push-action@v6
         timeout-minutes: 10
@@ -95,7 +94,6 @@ jobs:
           labels: ${{ env.default_labels }}
           tags: |
             type=sha,prefix=,suffix=-debug,format=long
-            type=raw,value=latest-debug,enable={{is_default_branch}}
       - name: Build and push the debug image
         uses: docker/build-push-action@v6
         timeout-minutes: 10

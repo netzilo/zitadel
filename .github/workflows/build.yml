@@ -28,11 +28,14 @@ jobs:
       packages: write
     with:
       node_version: "22"
-      build_image_name: "ghcr.io/netzilo/zitadel-build"
+      build_image_name: "ghcr.io/netzilo/zitadel"
       version: ${{ needs.version.outputs.version }}
 
+  # The public installer image (zitadel-build) only follows main: branch builds
+  # stay in the internal package that the AKS deployment pulls.
   release:
     needs: [pack]
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -45,11 +48,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish ghcr.io/netzilo/zitadel:${{ github.sha }}
+      - name: Publish ghcr.io/netzilo/zitadel-build:${{ github.sha }}
         run: |
-          docker buildx imagetools create \
-            --tag ghcr.io/netzilo/zitadel:${{ github.sha }} \
-            ${{ needs.pack.outputs.build_image }}
-          docker buildx imagetools create \
-            --tag ghcr.io/netzilo/zitadel:${{ github.sha }}-debug \
-            ${{ needs.pack.outputs.build_image }}-debug
+          for suffix in "" "-debug"; do
+            docker buildx imagetools create \
+              --tag ghcr.io/netzilo/zitadel-build:${{ github.sha }}${suffix} \
+              --tag ghcr.io/netzilo/zitadel-build:latest${suffix} \
+              ${{ needs.pack.outputs.build_image }}${suffix}
+          done
