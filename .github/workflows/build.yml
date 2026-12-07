@@ -1,0 +1,55 @@
+name: ZITADEL CI/CD
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  version:
+    uses: ./.github/workflows/version.yml
+    permissions:
+      contents: write
+    with:
+      semantic_version: "23.0.7"
+      dry_run: true
+
+  pack:
+    needs: [version]
+    uses: ./.github/workflows/pack.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      node_version: "22"
+      build_image_name: "ghcr.io/netzilo/zitadel-build"
+      version: ${{ needs.version.outputs.version }}
+
+  release:
+    needs: [pack]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Login to Docker registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish ghcr.io/netzilo/zitadel:${{ github.sha }}
+        run: |
+          docker buildx imagetools create \
+            --tag ghcr.io/netzilo/zitadel:${{ github.sha }} \
+            ${{ needs.pack.outputs.build_image }}
+          docker buildx imagetools create \
+            --tag ghcr.io/netzilo/zitadel:${{ github.sha }}-debug \
+            ${{ needs.pack.outputs.build_image }}-debug
