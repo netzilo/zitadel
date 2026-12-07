@@ -17,6 +17,7 @@ import (
 
 // query filenames
 const (
+	fileCreatedAtType = "00_created_at_type.sql"
 	fileInTxOrderType = "00_in_tx_order_type.sql"
 	fileType          = "01_type.sql"
 	fileFunc          = "02_func.sql"
@@ -88,7 +89,15 @@ func (mig *InitPushFunc) prepareStatements(ctx context.Context) ([]statement, er
 	if err != nil {
 		return nil, fmt.Errorf("prepare steps: %w", err)
 	}
+	createdAtStatement, err := fs.ReadFile(initPushFunc, mig.filePath(fileCreatedAtType))
+	if err != nil {
+		return nil, fmt.Errorf("prepare steps: %w", err)
+	}
 	return []statement{
+		{
+			file:  fileCreatedAtType,
+			query: string(createdAtStatement),
+		},
 		{
 			file:  fileType,
 			query: string(typeStatement),

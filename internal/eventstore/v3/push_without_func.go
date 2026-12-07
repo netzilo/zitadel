@@ -23,7 +23,10 @@ func isSetupNotExecutedError(err error) bool {
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) {
 		return (pgErr.Code == "42704" && strings.Contains(pgErr.Message, "eventstore.command")) ||
-			(pgErr.Code == "42883" && strings.Contains(pgErr.Message, "eventstore.push"))
+			(pgErr.Code == "42883" && strings.Contains(pgErr.Message, "eventstore.push")) ||
+			// Before step 40, an eventstore.push left by an older version may no longer
+			// match events2 (e.g. created_at declared TIMESTAMPTZ(6)); insert directly then.
+			(pgErr.Code == "42804" && command2Type.OID == 0)
 	}
 	return errors.Is(err, errTypesNotFound)
 }
