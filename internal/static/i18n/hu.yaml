@@ -543,6 +543,7 @@ Errors:
     AlreadyExists: Az Auth Request már létezik
     NotExisting: Az Auth Request nem létezik
     WrongLoginClient: Az Auth Requestet egy másik bejelentkezési kliens hozta létre
+    NotAuthenticated: "A felhasználó nincs hitelesítve"
   OIDCSession:
     RefreshTokenInvalid: Az Refresh Token érvénytelen
     Token:

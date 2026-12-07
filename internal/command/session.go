@@ -41,6 +41,7 @@ type SessionCommands struct {
 	createToken     func(sessionID string) (id string, token string, err error)
 	getCodeVerifier func(ctx context.Context, id string) (senders.CodeGenerator, error)
 	now             func() time.Time
+	getLoginPolicy  func(ctx context.Context, orgID string) (*domain.LoginPolicy, error)
 }
 
 func (c *Commands) NewSessionCommands(cmds []SessionCommand, session *SessionWriteModel) *SessionCommands {
@@ -57,6 +58,7 @@ func (c *Commands) NewSessionCommands(cmds []SessionCommand, session *SessionWri
 		createToken:       c.sessionTokenCreator,
 		getCodeVerifier:   c.phoneCodeVerifierFromConfig,
 		now:               time.Now,
+		getLoginPolicy:    c.getOrgLoginPolicy,
 	}
 }
 
@@ -73,6 +75,12 @@ func CheckUser(id string, resourceOwner string, preferredLanguage *language.Tag)
 // CheckPassword defines a password check to be executed for a session update
 func CheckPassword(password string) SessionCommand {
 	return func(ctx context.Context, cmd *SessionCommands) ([]eventstore.Command, error) {
+		if cmd.sessionWriteModel.UserResourceOwner == "" {
+			return nil, zerrors.ThrowPreconditionFailed(nil, "COMMAND-Vz4tb", "Errors.User.UserIDMissing")
+		}
+		if _, err := passwordAllowedLoginPolicy(ctx, cmd.getLoginPolicy, cmd.sessionWriteModel.UserResourceOwner); err != nil {
+			return nil, err
+		}
 		commands, err := checkPassword(ctx, cmd.sessionWriteModel.UserID, password, cmd.eventstore, cmd.hasher, nil)
 		if err != nil {
 			return commands, err

@@ -60,6 +60,15 @@ func (s *Server) codeExchangeV1(ctx context.Context, client *Client, req *oidc.A
 	if err != nil {
 		return nil, err
 	}
+	if authReq.GetClientID() != client.client.ClientID {
+		return nil, oidc.ErrInvalidClient().WithDescription("client_id does not correspond to the client_id in the authorization request")
+	}
+	if !authReq.Done() {
+		return nil, oidc.ErrInvalidGrant().WithDescription("user is not authenticated")
+	}
+	if !authReq.CodeIssuedToCurrentUser() {
+		return nil, oidc.ErrInvalidGrant().WithDescription("user changed after the code was issued")
+	}
 
 	if challenge := authReq.GetCodeChallenge(); challenge != nil || client.AuthMethod() == oidc.AuthMethodNone {
 		if err = op.AuthorizeCodeChallenge(req.CodeVerifier, challenge); err != nil {

@@ -532,6 +532,7 @@ Errors:
     AlreadyExists: Запрос на аутентификацию уже существует
     NotExisting: Запрос на аутентификацию не существует
     WrongLoginClient: Запрос на аутентификацию, созданный другим клиентом входа
+    NotAuthenticated: "Пользователь не аутентифицирован"
   OIDCSession:
     RefreshTokenInvalid: Маркер обновления недействителен
     Token:

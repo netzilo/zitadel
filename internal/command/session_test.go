@@ -527,6 +527,80 @@ func TestCommands_updateSession(t *testing.T) {
 			},
 		},
 		{
+			"set user, password not allowed by login policy",
+			fields{
+				eventstore: expectEventstore(),
+			},
+			args{
+				ctx: authz.NewMockContext("instance1", "", ""),
+				checks: &SessionCommands{
+					sessionWriteModel: NewSessionWriteModel("sessionID", "instance1"),
+					sessionCommands: []SessionCommand{
+						CheckUser("userID", "org1", &language.Afrikaans),
+						CheckPassword("password"),
+					},
+					getLoginPolicy: func(context.Context, string) (*domain.LoginPolicy, error) {
+						return &domain.LoginPolicy{AllowUsernamePassword: false}, nil
+					},
+					now: func() time.Time {
+						return testNow
+					},
+				},
+			},
+			res{
+				err: zerrors.ThrowPreconditionFailed(nil, "COMMAND-Dft32", "Errors.Org.LoginPolicy.UsernamePasswordNotAllowed"),
+			},
+		},
+		{
+			"set user, password, login policy load fails",
+			fields{
+				eventstore: expectEventstore(),
+			},
+			args{
+				ctx: authz.NewMockContext("instance1", "", ""),
+				checks: &SessionCommands{
+					sessionWriteModel: NewSessionWriteModel("sessionID", "instance1"),
+					sessionCommands: []SessionCommand{
+						CheckUser("userID", "org1", &language.Afrikaans),
+						CheckPassword("password"),
+					},
+					getLoginPolicy: func(context.Context, string) (*domain.LoginPolicy, error) {
+						return nil, zerrors.ThrowInternal(nil, "id", "policy error")
+					},
+					now: func() time.Time {
+						return testNow
+					},
+				},
+			},
+			res{
+				err: zerrors.ThrowPreconditionFailed(nil, "COMMAND-Edf3g", "Errors.Org.LoginPolicy.NotFound"),
+			},
+		},
+		{
+			"password without user resource owner",
+			fields{
+				eventstore: expectEventstore(),
+			},
+			args{
+				ctx: authz.NewMockContext("instance1", "", ""),
+				checks: &SessionCommands{
+					sessionWriteModel: NewSessionWriteModel("sessionID", "instance1"),
+					sessionCommands: []SessionCommand{
+						CheckPassword("password"),
+					},
+					getLoginPolicy: func(context.Context, string) (*domain.LoginPolicy, error) {
+						return &domain.LoginPolicy{AllowUsernamePassword: true}, nil
+					},
+					now: func() time.Time {
+						return testNow
+					},
+				},
+			},
+			res{
+				err: zerrors.ThrowPreconditionFailed(nil, "COMMAND-Vz4tb", "Errors.User.UserIDMissing"),
+			},
+		},
+		{
 			"set user, invalid password",
 			fields{
 				eventstore: expectEventstore(
@@ -563,6 +637,9 @@ func TestCommands_updateSession(t *testing.T) {
 							nil
 					},
 					hasher: mockPasswordHasher("x"),
+					getLoginPolicy: func(context.Context, string) (*domain.LoginPolicy, error) {
+						return &domain.LoginPolicy{AllowUsernamePassword: true}, nil
+					},
 					now: func() time.Time {
 						return testNow
 					},
@@ -621,6 +698,9 @@ func TestCommands_updateSession(t *testing.T) {
 							nil
 					},
 					hasher: mockPasswordHasher("x"),
+					getLoginPolicy: func(context.Context, string) (*domain.LoginPolicy, error) {
+						return &domain.LoginPolicy{AllowUsernamePassword: true}, nil
+					},
 					now: func() time.Time {
 						return testNow
 					},

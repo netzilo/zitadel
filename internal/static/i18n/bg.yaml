@@ -561,6 +561,7 @@ Errors:
     AlreadyExists: Auth Request вече съществува
     NotExisting: Auth Request не съществува
     WrongLoginClient: Auth Request, създаден от друг клиент за влизане
+    NotAuthenticated: "Потребителят не е удостоверен"
   OIDCSession:
     RefreshTokenInvalid: Токенът за опресняване е невалиден
     Token:

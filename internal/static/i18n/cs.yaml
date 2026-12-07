@@ -541,6 +541,7 @@ Errors:
     AlreadyExists: Požadavek na autentizaci již existuje
     NotExisting: Požadavek na autentizaci neexistuje
     WrongLoginClient: Požadavek na autentizaci vytvořen jiným klientem přihlášení
+    NotAuthenticated: "Uživatel není ověřen"
   OIDCSession:
     RefreshTokenInvalid: Obnovovací token je neplatný
     Token:

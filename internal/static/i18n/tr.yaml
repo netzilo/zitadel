@@ -544,6 +544,7 @@ Errors:
     AlreadyExists: Kimlik doğrulama isteği zaten var
     NotExisting: Kimlik doğrulama isteği mevcut değil
     WrongLoginClient: Kimlik doğrulama isteği başka bir oturum açma istemcisi tarafından oluşturulmuş
+    NotAuthenticated: "Kullanıcı kimliği doğrulanmadı"
   OIDCSession:
     RefreshTokenInvalid: Yenileme belirteci geçersiz
     Token:

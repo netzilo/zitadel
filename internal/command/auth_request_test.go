@@ -171,15 +171,16 @@ func TestCommands_AddAuthRequest(t *testing.T) {
 func TestCommands_LinkSessionToAuthRequest(t *testing.T) {
 	mockCtx := authz.NewMockContext("instanceID", "orgID", "loginClient")
 	type fields struct {
-		eventstore    *eventstore.Eventstore
-		tokenVerifier func(ctx context.Context, sessionToken, sessionID, tokenID string) (err error)
+		eventstore      *eventstore.Eventstore
+		tokenVerifier   func(ctx context.Context, sessionToken, sessionID, tokenID string) (err error)
+		checkPermission domain.PermissionCheck
 	}
 	type args struct {
-		ctx              context.Context
-		id               string
-		sessionID        string
-		sessionToken     string
-		checkLoginClient bool
+		ctx                 context.Context
+		id                  string
+		sessionID           string
+		sessionToken        string
+		checkLinkPermission bool
 	}
 	type res struct {
 		details *domain.ObjectDetails
@@ -252,7 +253,10 @@ func TestCommands_LinkSessionToAuthRequest(t *testing.T) {
 			},
 		},
 		{
-			"wrong login client",
+			// The login client header must not grant any permission on its own.
+			// A caller that only matches the stored login client, but is not granted the
+			// session.link permission, must be denied.
+			"login client without permission, not permitted",
 			fields{
 				eventstore: eventstoreExpect(t,
 					expectFilter(
@@ -278,17 +282,18 @@ func TestCommands_LinkSessionToAuthRequest(t *testing.T) {
 						),
 					),
 				),
-				tokenVerifier: newMockTokenVerifierValid(),
+				tokenVerifier:   newMockTokenVerifierValid(),
+				checkPermission: newMockPermissionCheckNotAllowed(),
 			},
 			args{
-				ctx:              authz.NewMockContext("instanceID", "orgID", "wrongLoginClient"),
-				id:               "id",
-				sessionID:        "sessionID",
-				sessionToken:     "token",
-				checkLoginClient: true,
+				ctx:                 authz.NewMockContext("instanceID", "orgID", "loginClient"),
+				id:                  "id",
+				sessionID:           "sessionID",
+				sessionToken:        "token",
+				checkLinkPermission: true,
 			},
 			res{
-				wantErr: zerrors.ThrowPermissionDenied(nil, "COMMAND-rai9Y", "Errors.AuthRequest.WrongLoginClient"),
+				wantErr: zerrors.ThrowPermissionDenied(nil, "AUTHZ-HKJD33", "Errors.PermissionDenied"),
 			},
 		},
 		{
@@ -590,14 +595,15 @@ func TestCommands_LinkSessionToAuthRequest(t *testing.T) {
 						),
 					),
 				),
-				tokenVerifier: newMockTokenVerifierValid(),
+				tokenVerifier:   newMockTokenVerifierValid(),
+				checkPermission: newMockPermissionCheckAllowed(),
 			},
 			args{
-				ctx:              authz.NewMockContext("instanceID", "orgID", "loginClient"),
-				id:               "V2_id",
-				sessionID:        "sessionID",
-				sessionToken:     "token",
-				checkLoginClient: true,
+				ctx:                 authz.NewMockContext("instanceID", "orgID", "loginClient"),
+				id:                  "V2_id",
+				sessionID:           "sessionID",
+				sessionToken:        "token",
+				checkLinkPermission: true,
 			},
 			res{
 				details: &domain.ObjectDetails{ResourceOwner: "instanceID"},
@@ -626,8 +632,9 @@ func TestCommands_LinkSessionToAuthRequest(t *testing.T) {
 			c := &Commands{
 				eventstore:           tt.fields.eventstore,
 				sessionTokenVerifier: tt.fields.tokenVerifier,
+				checkPermission:      tt.fields.checkPermission,
 			}
-			details, got, err := c.LinkSessionToAuthRequest(tt.args.ctx, tt.args.id, tt.args.sessionID, tt.args.sessionToken, tt.args.checkLoginClient)
+			details, got, err := c.LinkSessionToAuthRequest(tt.args.ctx, tt.args.id, tt.args.sessionID, tt.args.sessionToken, tt.args.checkLinkPermission)
 			require.ErrorIs(t, err, tt.res.wantErr)
 			assertObjectDetails(t, tt.res.details, details)
 			if err == nil {
@@ -642,7 +649,8 @@ func TestCommands_LinkSessionToAuthRequest(t *testing.T) {
 func TestCommands_FailAuthRequest(t *testing.T) {
 	mockCtx := authz.NewMockContext("instanceID", "orgID", "loginClient")
 	type fields struct {
-		eventstore *eventstore.Eventstore
+		eventstore      *eventstore.Eventstore
+		checkPermission domain.PermissionCheck
 	}
 	type args struct {
 		ctx    context.Context
@@ -677,8 +685,47 @@ func TestCommands_FailAuthRequest(t *testing.T) {
 			},
 		},
 		{
+			"not permitted",
+			fields{
+				checkPermission: newMockPermissionCheckNotAllowed(),
+				eventstore: eventstoreExpect(t,
+					expectFilter(
+						eventFromEventPusher(
+							authrequest.NewAddedEvent(mockCtx, &authrequest.NewAggregate("V2_id", "instanceID").Aggregate,
+								"loginClient",
+								"clientID",
+								"redirectURI",
+								"state",
+								"nonce",
+								[]string{"openid"},
+								[]string{"audience"},
+								domain.OIDCResponseTypeCode,
+								domain.OIDCResponseModeQuery,
+								nil,
+								nil,
+								nil,
+								nil,
+								nil,
+								nil,
+								true,
+							),
+						),
+					),
+				),
+			},
+			args{
+				ctx:    mockCtx,
+				id:     "V2_id",
+				reason: domain.OIDCErrorReasonLoginRequired,
+			},
+			res{
+				wantErr: zerrors.ThrowPermissionDenied(nil, "AUTHZ-HKJD33", "Errors.PermissionDenied"),
+			},
+		},
+		{
 			"failed",
 			fields{
+				checkPermission: newMockPermissionCheckAllowed(),
 				eventstore: eventstoreExpect(t,
 					expectFilter(
 						eventFromEventPusher(
@@ -735,7 +782,8 @@ func TestCommands_FailAuthRequest(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := &Commands{
-				eventstore: tt.fields.eventstore,
+				eventstore:      tt.fields.eventstore,
+				checkPermission: tt.fields.checkPermission,
 			}
 			details, got, err := c.FailAuthRequest(tt.args.ctx, tt.args.id, tt.args.reason)
 			require.ErrorIs(t, err, tt.res.wantErr)

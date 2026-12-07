@@ -543,6 +543,7 @@ Errors:
     AlreadyExists: Auth Verzoek bestaat al
     NotExisting: Auth Verzoek bestaat niet
     WrongLoginClient: Auth Verzoek aangemaakt door andere login client
+    NotAuthenticated: "Gebruiker is niet geauthenticeerd"
   OIDCSession:
     RefreshTokenInvalid: Refresh Token is ongeldig
     Token:

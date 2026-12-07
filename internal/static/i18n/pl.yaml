@@ -543,6 +543,7 @@ Errors:
     AlreadyExists: Auth Request już istnieje
     NotExisting: Auth Request nie istnieje
     WrongLoginClient: Auth Request utworzony przez innego klienta logowania
+    NotAuthenticated: "Użytkownik nie jest uwierzytelniony"
   OIDCSession:
     RefreshTokenInvalid: Refresh Token jest nieprawidłowy
     Token:

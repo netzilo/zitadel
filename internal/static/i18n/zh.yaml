@@ -543,6 +543,7 @@ Errors:
     AlreadyExists: AuthRequest已经存在
     NotExisting: AuthRequest不存在
     WrongLoginClient: 其他登录客户端创建的AuthRequest
+    NotAuthenticated: "用户未认证"
   OIDCSession:
     RefreshTokenInvalid: Refresh Token 无效
     Token:

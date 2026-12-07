@@ -543,6 +543,7 @@ Errors:
     AlreadyExists: Permintaan Otentikasi sudah ada
     NotExisting: Permintaan Otentikasi tidak ada
     WrongLoginClient: Permintaan Otentikasi dibuat oleh klien login lain
+    NotAuthenticated: "Pengguna tidak diautentikasi"
   OIDCSession:
     RefreshTokenInvalid: Token Penyegaran tidak valid
     Token:
