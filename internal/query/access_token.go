@@ -122,7 +122,10 @@ func (q *Queries) ActiveAccessTokenByToken(ctx context.Context, token string) (m
 	if !model.AccessTokenExpiration.After(time.Now()) {
 		return nil, zerrors.ThrowUnauthenticated(nil, "QUERY-SAF3rf", "Errors.OIDCSession.Token.Expired")
 	}
-	if err = q.checkSessionNotTerminatedAfter(ctx, model.SessionID, model.UserID, model.UserResourceOwner, model.Position, model.UserAgent.GetFingerprintID()); err != nil {
+	// Signing an organization's users out ends what they signed in to, not what a machine user
+	// obtained with its own credentials.
+	signedOutApplies := model.Reason != domain.TokenReasonClientCredentials && model.Reason != domain.TokenReasonJWTProfile
+	if err = q.checkSessionNotTerminatedAfter(ctx, model.SessionID, model.UserID, model.UserResourceOwner, model.Position, model.UserAgent.GetFingerprintID(), signedOutApplies); err != nil {
 		return nil, err
 	}
 	return model, nil
@@ -143,8 +146,9 @@ func (q *Queries) accessTokenByOIDCSessionAndTokenID(ctx context.Context, oidcSe
 }
 
 // checkSessionNotTerminatedAfter checks if a [session.TerminateType] event (or user / org events leading to a session termination)
-// occurred after a certain time and will return an error if so.
-func (q *Queries) checkSessionNotTerminatedAfter(ctx context.Context, sessionID, userID, resourceOwner string, position decimal.Decimal, fingerprintID string) (err error) {
+// occurred after a certain time and will return an error if so. With usersSignedOut, a sign-out of the organization's users
+// counts as one.
+func (q *Queries) checkSessionNotTerminatedAfter(ctx context.Context, sessionID, userID, resourceOwner string, position decimal.Decimal, fingerprintID string, usersSignedOut bool) (err error) {
 	ctx, span := tracing.NewSpan(ctx)
 	defer func() { span.EndWithError(err) }()
 
@@ -152,11 +156,12 @@ func (q *Queries) checkSessionNotTerminatedAfter(ctx context.Context, sessionID,
 		return nil
 	}
 	model := &sessionTerminatedModel{
-		sessionID:     sessionID,
-		position:      position,
-		userID:        userID,
-		resourceOwner: resourceOwner,
-		fingerPrintID: fingerprintID,
+		sessionID:      sessionID,
+		position:       position,
+		userID:         userID,
+		resourceOwner:  resourceOwner,
+		fingerPrintID:  fingerprintID,
+		usersSignedOut: usersSignedOut,
 	}
 	err = q.eventstore.FilterToQueryReducer(ctx, model)
 	if err != nil {
@@ -170,11 +175,12 @@ func (q *Queries) checkSessionNotTerminatedAfter(ctx context.Context, sessionID,
 }
 
 type sessionTerminatedModel struct {
-	position      decimal.Decimal
-	sessionID     string
-	userID        string
-	resourceOwner string
-	fingerPrintID string
+	position       decimal.Decimal
+	sessionID      string
+	userID         string
+	resourceOwner  string
+	fingerPrintID  string
+	usersSignedOut bool // a sign-out of the organization's users ends the session
 
 	events     int
 	terminated bool
@@ -226,13 +232,14 @@ func (s *sessionTerminatedModel) Query() *eventstore.SearchQueryBuilder {
 		}
 	}
 	if s.resourceOwner != "" {
+		types := []eventstore.EventType{org.OrgDeactivatedEventType, org.OrgRemovedEventType}
+		if s.usersSignedOut {
+			types = append(types, org.OrgUsersSignedOutEventType)
+		}
 		builder = builder.AddQuery().
 			AggregateTypes(org.AggregateType).
 			AggregateIDs(s.resourceOwner).
-			EventTypes(
-				org.OrgDeactivatedEventType,
-				org.OrgRemovedEventType,
-			).
+			EventTypes(types...).
 			PositionAfter(s.position).
 			Builder()
 	}

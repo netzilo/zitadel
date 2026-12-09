@@ -898,6 +898,8 @@ EventTypes:
     deactivated: "Szervezet deaktiválva"
     reactivated: "Szervezet újraaktiválva"
     removed: "Szervezet eltávolítva"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Domain hozzáadva"
       verification:

@@ -899,6 +899,8 @@ EventTypes:
     deactivated: "Организацијата е деактивирана"
     reactivated: "Организацијата е повторно активирана"
     removed: "Организацијата е отстранета"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Додаден домен"
       verification:

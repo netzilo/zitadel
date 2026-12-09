@@ -899,6 +899,8 @@ EventTypes:
     deactivated: "조직 비활성화됨"
     reactivated: "조직 재활성화됨"
     removed: "조직 삭제됨"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "도메인 추가됨"
       verification:

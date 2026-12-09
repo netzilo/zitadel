@@ -901,6 +901,8 @@ EventTypes:
     deactivated: "停用组织"
     reactivated: "启用组织"
     removed: "删除组织"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "添加域名"
       verification:

@@ -196,6 +196,10 @@ func (s *UserSession) Reducers() []handler.AggregateReducer {
 					Event:  org.OrgDeactivatedEventType,
 					Reduce: s.Reduce,
 				},
+				{
+					Event:  org.OrgUsersSignedOutEventType,
+					Reduce: s.Reduce,
+				},
 			},
 		},
 		{
@@ -507,7 +511,8 @@ func (u *UserSession) Reduce(event eventstore.Event) (_ *handler.Statement, err 
 			},
 		), nil
 	case org.OrgRemovedEventType,
-		org.OrgDeactivatedEventType:
+		org.OrgDeactivatedEventType,
+		org.OrgUsersSignedOutEventType:
 		return handler.NewDeleteStatement(event,
 			[]handler.Condition{
 				handler.NewCond(view_model.UserSessionKeyInstanceID, event.Aggregate().InstanceID),

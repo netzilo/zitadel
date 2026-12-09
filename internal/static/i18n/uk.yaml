@@ -893,6 +893,8 @@ EventTypes:
     deactivated: "Організація деактивована"
     reactivated: "Організація реактивована"
     removed: "Організація видалена"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Домен доданий"
       verification:

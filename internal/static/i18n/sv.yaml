@@ -898,6 +898,8 @@ EventTypes:
     deactivated: "Organisation avaktiverad"
     reactivated: "Organisation återaktiverad"
     removed: "Organisation borttagen"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Domän tillagd"
       verification:

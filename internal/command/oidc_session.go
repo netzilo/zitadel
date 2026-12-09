@@ -87,7 +87,7 @@ func (c *Commands) CreateOIDCSessionFromAuthRequest(
 		return nil, "", err
 	}
 
-	cmd, err := c.newOIDCSessionAddEvents(ctx, sessionModel.UserID, sessionModel.UserResourceOwner)
+	cmd, err := c.newOIDCSessionAddEvents(ctx, sessionModel.UserID, sessionModel.UserResourceOwner, authReqModel.AuthTime)
 	if err != nil {
 		return nil, "", err
 	}
@@ -158,7 +158,16 @@ func (c *Commands) CreateOIDCSession(ctx context.Context,
 	ctx, span := tracing.NewSpan(ctx)
 	defer func() { span.EndWithError(err) }()
 
-	cmd, err := c.newOIDCSessionAddEvents(ctx, userID, resourceOwner)
+	// Impersonation: the actor authenticated, not the subject. A sign-out of the actor's
+	// organization ends it; one of the subject's organization is no reason to refuse it.
+	subjectAuthTime := authTime
+	if reason == domain.TokenReasonImpersonation || reason == domain.TokenReasonAdminImpersonation {
+		subjectAuthTime = time.Time{}
+		if err = c.checkActorNotSignedOut(ctx, actor, authTime); err != nil {
+			return nil, err
+		}
+	}
+	cmd, err := c.newOIDCSessionAddEvents(ctx, userID, resourceOwner, subjectAuthTime)
 	if err != nil {
 		return nil, err
 	}
@@ -293,8 +302,8 @@ func (c *Commands) RevokeOIDCSessionToken(ctx context.Context, token, clientID s
 	return c.pushAppendAndReduce(ctx, writeModel, oidcsession.NewAccessTokenRevokedEvent(ctx, writeModel.aggregate))
 }
 
-func (c *Commands) newOIDCSessionAddEvents(ctx context.Context, userID, resourceOwner string, pending ...eventstore.Command) (*OIDCSessionEvents, error) {
-	userStateModel, err := c.userStateForAuthentication(ctx, userID, resourceOwner, "OIDCS-kj3g2", "OIDCS-oR9nA")
+func (c *Commands) newOIDCSessionAddEvents(ctx context.Context, userID, resourceOwner string, authTime time.Time, pending ...eventstore.Command) (*OIDCSessionEvents, error) {
+	userStateModel, err := c.userStateForAuthentication(ctx, userID, resourceOwner, authTime, "OIDCS-kj3g2", "OIDCS-oR9nA")
 	if err != nil {
 		return nil, err
 	}
@@ -353,7 +362,9 @@ func (c *Commands) newOIDCSessionUpdateEvents(ctx context.Context, refreshToken 
 	if err = c.checkOrgNotDeactivatedAfter(ctx, sessionWriteModel.UserResourceOwner, sessionWriteModel.RefreshTokenIssuedAt); err != nil {
 		return nil, err
 	}
-	if _, err = c.userStateForAuthentication(ctx, sessionWriteModel.UserID, sessionWriteModel.UserResourceOwner, "OIDCS-J39h2", "OIDCS-pQ2mB"); err != nil {
+	// A sign-out of the organization's users is checked against the refresh token's issue time
+	// above (checkOrgNotDeactivatedAfter), not the session's authentication time.
+	if _, err = c.userStateForAuthentication(ctx, sessionWriteModel.UserID, sessionWriteModel.UserResourceOwner, time.Time{}, "OIDCS-J39h2", "OIDCS-pQ2mB"); err != nil {
 		return nil, err
 	}
 	accessTokenLifetime, refreshTokenLifeTime, refreshTokenIdleLifetime, err := c.tokenTokenLifetimes(ctx)

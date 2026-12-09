@@ -56,7 +56,7 @@ func (c *Commands) CreateSAMLSessionFromSAMLRequest(ctx context.Context, samlReq
 		return err
 	}
 
-	cmd, err := c.newSAMLSessionAddEvents(ctx, sessionModel.UserID, sessionModel.UserResourceOwner)
+	cmd, err := c.newSAMLSessionAddEvents(ctx, sessionModel.UserID, sessionModel.UserResourceOwner, samlReqModel.AuthTime)
 	if err != nil {
 		return err
 	}
@@ -92,8 +92,8 @@ func (c *Commands) CreateSAMLSessionFromSAMLRequest(ctx context.Context, samlReq
 	return err
 }
 
-func (c *Commands) newSAMLSessionAddEvents(ctx context.Context, userID, resourceOwner string, pending ...eventstore.Command) (*SAMLSessionEvents, error) {
-	userStateModel, err := c.userStateForAuthentication(ctx, userID, resourceOwner, "SAML-1768ZQpmcP", "SAML-oR9nA")
+func (c *Commands) newSAMLSessionAddEvents(ctx context.Context, userID, resourceOwner string, authTime time.Time, pending ...eventstore.Command) (*SAMLSessionEvents, error) {
+	userStateModel, err := c.userStateForAuthentication(ctx, userID, resourceOwner, authTime, "SAML-1768ZQpmcP", "SAML-oR9nA")
 	if err != nil {
 		return nil, err
 	}

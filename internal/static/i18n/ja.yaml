@@ -900,6 +900,8 @@ EventTypes:
     deactivated: "組織の非アクティブ化"
     reactivated: "組織のアクティブ化"
     removed: "組織の削除"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "ドメインの追加"
       verification:

@@ -192,6 +192,10 @@ func (p *sessionProjection) Reducers() []handler.AggregateReducer {
 					Reduce: p.reduceOwnerRemoved,
 				},
 				{
+					Event:  org.OrgUsersSignedOutEventType,
+					Reduce: p.reduceOwnerRemoved,
+				},
+				{
 					Event:  org.OrgRemovedEventType,
 					Reduce: p.reduceOwnerRemoved,
 				},
@@ -511,7 +515,7 @@ func (p *sessionProjection) reduceUserStateNotActive(event eventstore.Event) (_ 
 
 func (p *sessionProjection) reduceOwnerRemoved(event eventstore.Event) (*handler.Statement, error) {
 	switch t := event.(type) {
-	case *org.OrgDeactivatedEvent, *org.OrgRemovedEvent:
+	case *org.OrgDeactivatedEvent, *org.OrgRemovedEvent, *org.OrgUsersSignedOutEvent:
 		// ok
 	default:
 		return nil, zerrors.ThrowInvalidArgumentf(nil, "HANDL-oR9nA", "reduce.wrong.event.type %v", t)

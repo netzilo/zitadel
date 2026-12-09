@@ -127,4 +127,10 @@ func TestSessionTerminatedModel_Query_org(t *testing.T) {
 	assert.Equal(t, []string{"org1"}, queries[0].GetAggregateIDs())
 	// a token of a removed org must not stay active for a user created again with the same ID
 	assert.ElementsMatch(t, []eventstore.EventType{org.OrgDeactivatedEventType, org.OrgRemovedEventType}, queries[0].GetEventTypes())
+
+	// a sign-out of the org's users ends the tokens they signed in for
+	model = &sessionTerminatedModel{resourceOwner: "org1", usersSignedOut: true}
+	queries = model.Query().GetQueries()
+	require.Len(t, queries, 1)
+	assert.ElementsMatch(t, []eventstore.EventType{org.OrgDeactivatedEventType, org.OrgRemovedEventType, org.OrgUsersSignedOutEventType}, queries[0].GetEventTypes())
 }

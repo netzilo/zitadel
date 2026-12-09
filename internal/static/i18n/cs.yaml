@@ -898,6 +898,8 @@ EventTypes:
     deactivated: "Organizace deaktivována"
     reactivated: "Organizace reaktivována"
     removed: "Organizace odstraněna"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Doména přidána"
       verification:

@@ -900,6 +900,8 @@ EventTypes:
     deactivated: "Organisatie gedeactiveerd"
     reactivated: "Organisatie gereactiveerd"
     removed: "Organisatie verwijderd"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Domein toegevoegd"
       verification:

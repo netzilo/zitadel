@@ -94,6 +94,10 @@ func (t *RefreshToken) Reducers() []handler.AggregateReducer {
 					Event:  org.OrgDeactivatedEventType,
 					Reduce: t.Reduce,
 				},
+				{
+					Event:  org.OrgUsersSignedOutEventType,
+					Reduce: t.Reduce,
+				},
 			},
 		},
 	}
@@ -171,7 +175,8 @@ func (t *RefreshToken) Reduce(event eventstore.Event) (_ *handler.Statement, err
 			},
 		), nil
 	case org.OrgRemovedEventType,
-		org.OrgDeactivatedEventType:
+		org.OrgDeactivatedEventType,
+		org.OrgUsersSignedOutEventType:
 		return handler.NewDeleteStatement(event,
 			[]handler.Condition{
 				handler.NewCond(view_model.RefreshTokenKeyInstanceID, event.Aggregate().InstanceID),

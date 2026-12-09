@@ -17,6 +17,10 @@ const (
 	OrgDeactivatedEventType = orgEventTypePrefix + "deactivated"
 	OrgReactivatedEventType = orgEventTypePrefix + "reactivated"
 	OrgRemovedEventType     = orgEventTypePrefix + "removed"
+	// OrgUsersSignedOutEventType ends every session and token of the
+	// organization's users (machine users' personal access tokens excepted)
+	// without changing the organization's state.
+	OrgUsersSignedOutEventType = orgEventTypePrefix + "users.signed_out"
 
 	OrgSearchType       = "org"
 	OrgNameSearchField  = "name"
@@ -220,6 +224,37 @@ func NewOrgDeactivatedEvent(ctx context.Context, aggregate *eventstore.Aggregate
 
 func OrgDeactivatedEventMapper(event eventstore.Event) (eventstore.Event, error) {
 	return &OrgDeactivatedEvent{
+		BaseEvent: *eventstore.BaseEventFromRepo(event),
+	}, nil
+}
+
+// OrgUsersSignedOutEvent signs every user of the organization out: what an
+// OrgDeactivatedEvent ends (sessions, tokens, refresh tokens), with the
+// organization staying active.
+type OrgUsersSignedOutEvent struct {
+	eventstore.BaseEvent `json:"-"`
+}
+
+func (e *OrgUsersSignedOutEvent) Payload() interface{} {
+	return e
+}
+
+func (e *OrgUsersSignedOutEvent) UniqueConstraints() []*eventstore.UniqueConstraint {
+	return nil
+}
+
+func NewOrgUsersSignedOutEvent(ctx context.Context, aggregate *eventstore.Aggregate) *OrgUsersSignedOutEvent {
+	return &OrgUsersSignedOutEvent{
+		BaseEvent: *eventstore.NewBaseEventForPush(
+			ctx,
+			aggregate,
+			OrgUsersSignedOutEventType,
+		),
+	}
+}
+
+func OrgUsersSignedOutEventMapper(event eventstore.Event) (eventstore.Event, error) {
+	return &OrgUsersSignedOutEvent{
 		BaseEvent: *eventstore.BaseEventFromRepo(event),
 	}, nil
 }

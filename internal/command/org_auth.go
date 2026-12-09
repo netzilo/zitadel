@@ -11,7 +11,8 @@ import (
 )
 
 // checkOrgNotDeactivatedAfter returns an invalid refresh token error if the organization
-// was deactivated after the given time. This keeps refresh grants dead after reactivation.
+// was deactivated, or its users were signed out, after the given time. This keeps refresh
+// grants dead after reactivation, and after a sign-out of every user.
 func (c *Commands) checkOrgNotDeactivatedAfter(ctx context.Context, orgID string, after time.Time) (err error) {
 	ctx, span := tracing.NewSpan(ctx)
 	defer func() { span.EndWithError(err) }()
@@ -55,6 +56,6 @@ func (m *orgDeactivatedAfterModel) Query() *eventstore.SearchQueryBuilder {
 		AddQuery().
 		AggregateTypes(org.AggregateType).
 		AggregateIDs(m.orgID).
-		EventTypes(org.OrgDeactivatedEventType).
+		EventTypes(org.OrgDeactivatedEventType, org.OrgUsersSignedOutEventType).
 		Builder()
 }

@@ -2180,3 +2180,89 @@ func TestCommandSide_SetUpOrg(t *testing.T) {
 		})
 	}
 }
+
+func TestCommandSide_SignOutOrgUsers(t *testing.T) {
+	type args struct {
+		orgID           string
+		permissionCheck OrganizationPermissionCheck
+	}
+	tests := []struct {
+		name       string
+		eventstore func(t *testing.T) *eventstore.Eventstore
+		args       args
+		err        func(error) bool
+	}{
+		{
+			name:       "org not found, error",
+			eventstore: expectEventstore(expectFilter()),
+			args:       args{orgID: "org1"},
+			err:        zerrors.IsNotFound,
+		},
+		{
+			name: "push failed, error",
+			eventstore: expectEventstore(
+				expectFilter(
+					eventFromEventPusher(org.NewOrgAddedEvent(context.Background(), &org.NewAggregate("org1").Aggregate, "org")),
+				),
+				expectPushFailed(
+					zerrors.ThrowInternal(nil, "id", "message"),
+					org.NewOrgUsersSignedOutEvent(context.Background(), &org.NewAggregate("org1").Aggregate),
+				),
+			),
+			args: args{orgID: "org1"},
+			err:  zerrors.IsInternal,
+		},
+		{
+			name: "sign out the users of an active org",
+			eventstore: expectEventstore(
+				expectFilter(
+					eventFromEventPusher(org.NewOrgAddedEvent(context.Background(), &org.NewAggregate("org1").Aggregate, "org")),
+				),
+				expectPush(
+					org.NewOrgUsersSignedOutEvent(context.Background(), &org.NewAggregate("org1").Aggregate),
+				),
+			),
+			args: args{orgID: "org1", permissionCheck: newMockOrganizationPermissionCheckAllowed()},
+		},
+		{
+			name: "sign out the users of an inactive org",
+			eventstore: expectEventstore(
+				expectFilter(
+					eventFromEventPusher(org.NewOrgAddedEvent(context.Background(), &org.NewAggregate("org1").Aggregate, "org")),
+					eventFromEventPusher(org.NewOrgDeactivatedEvent(context.Background(), &org.NewAggregate("org1").Aggregate)),
+				),
+				expectPush(
+					org.NewOrgUsersSignedOutEvent(context.Background(), &org.NewAggregate("org1").Aggregate),
+				),
+			),
+			args: args{orgID: "org1"},
+		},
+		{
+			name:       "no permission",
+			eventstore: expectEventstore(),
+			args:       args{orgID: "org1", permissionCheck: newMockOrganizationPermissionCheckNotAllowed()},
+			err:        zerrors.IsPermissionDenied,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := &Commands{eventstore: tt.eventstore(t)}
+			_, err := r.SignOutOrgUsers(context.Background(), tt.args.orgID, tt.args.permissionCheck)
+			if tt.err == nil {
+				assert.NoError(t, err)
+				return
+			}
+			if !tt.err(err) {
+				t.Errorf("got wrong err: %v ", err)
+			}
+		})
+	}
+}
+
+// A refresh token issued before the organization was deactivated, or its users signed out, is dead.
+func TestOrgDeactivatedAfterModel_Query(t *testing.T) {
+	m := &orgDeactivatedAfterModel{orgID: "org1", after: time.Now()}
+	queries := m.Query().GetQueries()
+	assert.Len(t, queries, 1)
+	assert.ElementsMatch(t, []eventstore.EventType{org.OrgDeactivatedEventType, org.OrgUsersSignedOutEventType}, queries[0].GetEventTypes())
+}

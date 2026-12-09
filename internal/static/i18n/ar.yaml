@@ -894,6 +894,8 @@ EventTypes:
     deactivated: "تم تعطيل المنظمة"
     reactivated: "تمت إعادة تفعيل المنظمة"
     removed: "تمت إزالة المنظمة"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "تمت إضافة النطاق"
       verification:

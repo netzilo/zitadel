@@ -899,6 +899,8 @@ EventTypes:
     deactivated: "Organizasyon devre dışı bırakıldı"
     reactivated: "Organizasyon yeniden etkinleştirildi"
     removed: "Organizasyon kaldırıldı"
+    users:
+      signed_out: "Organizasyonun kullanıcılarının oturumu kapatıldı"
     domain:
       added: "Domain eklendi"
       verification:

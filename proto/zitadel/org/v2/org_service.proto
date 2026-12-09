@@ -532,6 +532,34 @@ service OrganizationService {
     };
 
   }
+
+  // Sign Out Organization Users
+  //
+  // Signs every user of the organization out: their sessions, tokens and refresh tokens end,
+  // and an authentication from before the sign-out no longer issues tokens. Machine users'
+  // personal access tokens stay. The organization stays active; users sign in again at once.
+  //
+  // Required permission:
+  //  - `org.write`
+  rpc SignOutOrganizationUsers(SignOutOrganizationUsersRequest) returns (SignOutOrganizationUsersResponse) {
+    option (google.api.http) = {
+      post: "/v2/organizations/{organization_id}/users/_sign_out"
+      body: "*"
+    };
+
+    option (zitadel.protoc_gen_zitadel.v2.options) = {
+      auth_option: {
+        permission: "authenticated"
+      }
+    };
+
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      responses: {
+        key: "200";
+      };
+    };
+
+  }
 }
 
 message AddOrganizationRequest{
@@ -718,6 +746,28 @@ message ActivateOrganizationRequest {
 
 message ActivateOrganizationResponse {
   // ChangeDate is the timestamp of the activation of the organization.
+  google.protobuf.Timestamp change_date = 1 [
+    (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+      example: "\"2025-01-23T10:34:18.051Z\"";
+    }
+  ];
+}
+
+message SignOutOrganizationUsersRequest {
+  // OrganizationID is the unique identifier of the organization whose users are signed out.
+  string organization_id = 1 [
+    (validate.rules).string = {min_len: 1, max_len: 200},
+    (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+      example: "\"69629023906488334\"";
+      min_length: 1;
+      max_length: 200;
+    },
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message SignOutOrganizationUsersResponse {
+  // ChangeDate is the timestamp of the sign-out.
   google.protobuf.Timestamp change_date = 1 [
     (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
       example: "\"2025-01-23T10:34:18.051Z\"";

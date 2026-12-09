@@ -893,6 +893,8 @@ EventTypes:
     deactivated: "Organisasi dinonaktifkan"
     reactivated: "Organisasi diaktifkan kembali"
     removed: "Organisasi dihapus"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Domain ditambahkan"
       verification:

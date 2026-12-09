@@ -520,6 +520,32 @@ func TestSessionProjection_reduces(t *testing.T) {
 			},
 		},
 		{
+			name: "reduce OrgUsersSignedOut",
+			args: args{
+				event: getEvent(testEvent(
+					org.OrgUsersSignedOutEventType,
+					org.AggregateType,
+					nil,
+				), org.OrgUsersSignedOutEventMapper),
+			},
+			reduce: (&sessionProjection{}).reduceOwnerRemoved,
+			want: wantReduce{
+				aggregateType: eventstore.AggregateType("org"),
+				sequence:      15,
+				executer: &testExecuter{
+					executions: []execution{
+						{
+							expectedStmt: "DELETE FROM projections.sessions8 WHERE (user_resource_owner = $1) AND (instance_id = $2)",
+							expectedArgs: []any{
+								"agg-id",
+								"instance-id",
+							},
+						},
+					},
+				},
+			},
+		},
+		{
 			name: "reduce OrgRemoved",
 			args: args{
 				event: getEvent(testEvent(

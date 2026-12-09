@@ -899,6 +899,8 @@ EventTypes:
     deactivated: "Organização desativada"
     reactivated: "Organização reativada"
     removed: "Organização removida"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Domínio adicionado"
       verification:

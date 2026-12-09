@@ -491,6 +491,34 @@ func (c *Commands) DeactivateOrg(ctx context.Context, organizationID string, per
 	return writeModelToObjectDetails(&orgWriteModel.WriteModel), nil
 }
 
+// SignOutOrgUsers signs every user of the organization out: their sessions, tokens and refresh
+// tokens end (machine users' personal access tokens stay), and an authentication from before
+// it no longer issues tokens. The organization stays active; users sign in again at once.
+func (c *Commands) SignOutOrgUsers(ctx context.Context, organizationID string, permissionCheck OrganizationPermissionCheck) (*domain.ObjectDetails, error) {
+	if permissionCheck != nil {
+		if err := permissionCheck(ctx, organizationID); err != nil {
+			return nil, err
+		}
+	}
+	orgWriteModel, err := c.getOrgWriteModelByID(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	if !isOrgStateExists(orgWriteModel.State) {
+		return nil, zerrors.ThrowNotFound(nil, "ORG-sO1nF", "Errors.Org.NotFound")
+	}
+	orgAgg := OrgAggregateFromWriteModel(&orgWriteModel.WriteModel)
+	pushedEvents, err := c.eventstore.Push(ctx, org.NewOrgUsersSignedOutEvent(ctx, orgAgg))
+	if err != nil {
+		return nil, err
+	}
+	err = AppendAndReduce(orgWriteModel, pushedEvents...)
+	if err != nil {
+		return nil, err
+	}
+	return writeModelToObjectDetails(&orgWriteModel.WriteModel), nil
+}
+
 func (c *Commands) ReactivateOrg(ctx context.Context, organizationID string, permissionCheck OrganizationPermissionCheck) (*domain.ObjectDetails, error) {
 	if permissionCheck != nil {
 		if err := permissionCheck(ctx, organizationID); err != nil {

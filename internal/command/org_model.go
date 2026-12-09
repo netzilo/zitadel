@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"time"
 
 	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/eventstore"
@@ -14,6 +15,9 @@ type OrgWriteModel struct {
 	Name          string
 	State         domain.OrgState
 	PrimaryDomain string
+	// UsersSignedOutAt is when the organization's users were last signed out:
+	// an authentication from before it no longer issues tokens.
+	UsersSignedOutAt time.Time
 }
 
 func NewOrgWriteModel(orgID string) *OrgWriteModel {
@@ -37,6 +41,8 @@ func (wm *OrgWriteModel) Reduce() error {
 			wm.State = domain.OrgStateActive
 		case *org.OrgRemovedEvent:
 			wm.State = domain.OrgStateRemoved
+		case *org.OrgUsersSignedOutEvent:
+			wm.UsersSignedOutAt = e.CreationDate()
 		case *org.OrgChangedEvent:
 			wm.Name = e.Name
 		case *org.DomainPrimarySetEvent:
@@ -58,6 +64,7 @@ func (wm *OrgWriteModel) Query() *eventstore.SearchQueryBuilder {
 			org.OrgDeactivatedEventType,
 			org.OrgReactivatedEventType,
 			org.OrgRemovedEventType,
+			org.OrgUsersSignedOutEventType,
 			org.OrgDomainPrimarySetEventType).
 		Builder()
 }

@@ -140,6 +140,10 @@ func (t *Token) Reducers() []handler.AggregateReducer {
 					Event:  org.OrgDeactivatedEventType,
 					Reduce: t.Reduce,
 				},
+				{
+					Event:  org.OrgUsersSignedOutEventType,
+					Reduce: t.Reduce,
+				},
 			},
 		},
 		{
@@ -321,6 +325,15 @@ func (t *Token) Reduce(event eventstore.Event) (_ *handler.Statement, err error)
 			[]handler.Condition{
 				handler.NewCond(view_model.TokenKeyInstanceID, event.Aggregate().InstanceID),
 				handler.NewCond(view_model.TokenKeyResourceOwner, event.Aggregate().ResourceOwner),
+			},
+		), nil
+	case org.OrgUsersSignedOutEventType:
+		// Signing users out ends their tokens; machine users' personal access tokens stay.
+		return handler.NewDeleteStatement(event,
+			[]handler.Condition{
+				handler.NewCond(view_model.TokenKeyInstanceID, event.Aggregate().InstanceID),
+				handler.NewCond(view_model.TokenKeyResourceOwner, event.Aggregate().ResourceOwner),
+				handler.NewCond(view_model.TokenKeyIsPat, false),
 			},
 		), nil
 	default:

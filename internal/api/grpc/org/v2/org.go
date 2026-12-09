@@ -88,6 +88,16 @@ func (s *Server) ActivateOrganization(ctx context.Context, request *connect.Requ
 	}), err
 }
 
+func (s *Server) SignOutOrganizationUsers(ctx context.Context, request *connect.Request[org.SignOutOrganizationUsersRequest]) (*connect.Response[org.SignOutOrganizationUsersResponse], error) {
+	objectDetails, err := s.command.SignOutOrgUsers(ctx, request.Msg.GetOrganizationId(), s.command.CheckPermissionOrganizationWrite)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&org.SignOutOrganizationUsersResponse{
+		ChangeDate: timestamppb.New(objectDetails.EventDate),
+	}), nil
+}
+
 func (s *Server) AddOrganizationDomain(ctx context.Context, request *connect.Request[org.AddOrganizationDomainRequest]) (*connect.Response[org.AddOrganizationDomainResponse], error) {
 	userIDs, err := s.getClaimedUserIDsOfOrgDomain(ctx, request.Msg.GetDomain(), request.Msg.GetOrganizationId())
 	if err != nil {

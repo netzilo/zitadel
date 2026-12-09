@@ -900,6 +900,8 @@ EventTypes:
     deactivated: "Организацията е деактивирана"
     reactivated: "Организацията е активирана отново"
     removed: "Организацията е премахната"
+    users:
+      signed_out: "Organization users signed out"
     domain:
       added: "Домейнът е добавен"
       verification:
