@@ -1,6 +1,7 @@
 package login
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/zitadel/logging"
@@ -73,8 +74,17 @@ func (l *Login) handleLDAPCallback(w http.ResponseWriter, r *http.Request) {
 		if _, _, actionErr := l.runPostExternalAuthenticationActions(new(domain.ExternalUser), nil, authReq, r, nil, err); actionErr != nil {
 			logging.WithError(err).Error("both external user authentication and action post authentication failed")
 		}
-		l.renderLDAPLogin(w, r, authReq, err)
+		l.renderLDAPLogin(w, r, authReq, ldapLoginError(err))
 		return
 	}
 	l.handleExternalUserAuthenticated(w, r, authReq, identityProvider, session, user, l.renderNextStep)
+}
+
+// ldapLoginError hides whether the directory knows the username: an unknown
+// user fails the login with the same error as a wrong password.
+func ldapLoginError(err error) error {
+	if errors.Is(err, ldap.ErrNoSingleUser) {
+		return ldap.ErrFailedLogin
+	}
+	return err
 }

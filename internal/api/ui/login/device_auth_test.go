@@ -16,8 +16,7 @@ import (
 func TestDeviceAuthPages(t *testing.T) {
 	i18n.MustLoadSupportedLanguagesFromDir()
 	r := CreateRenderer("/ui/login", nil, "zitadel.login.lang")
-	translator, err := i18n.NewLoginTranslator(language.English, i18n.SupportedLanguages(), "zitadel.login.lang")
-	require.NoError(t, err)
+	translator := i18n.NewLoginTranslator(language.English, i18n.SupportedLanguages(), "zitadel.login.lang")
 
 	render := func(lang, tmpl string, data any) string {
 		req := httptest.NewRequest("GET", "/ui/login/device", nil)
