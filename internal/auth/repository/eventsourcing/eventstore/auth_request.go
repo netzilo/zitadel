@@ -1137,7 +1137,21 @@ func (repo *AuthRequestRepo) nextSteps(ctx context.Context, request *domain.Auth
 		}), nil
 	}
 
+	// netzilo: a user Netzilo enforced MFA on is checked as if the login
+	// policy forced it, for external sign-ins too. Only for this check: the
+	// request keeps its org's policy for whoever else it signs in.
+	mfaRequired, err := repo.userMFARequired(ctx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	orgPolicy := request.LoginPolicy
+	if mfaRequired && orgPolicy != nil {
+		forced := *orgPolicy
+		forced.ForceMFA, forced.ForceMFALocalOnly = true, false
+		request.LoginPolicy = &forced
+	}
 	step, ok, err := repo.mfaChecked(userSession, request, user, isInternalLogin && len(request.LinkingUsers) == 0)
+	request.LoginPolicy = orgPolicy
 	if err != nil {
 		return nil, err
 	}
@@ -1444,6 +1458,27 @@ func (repo *AuthRequestRepo) mfaChecked(userSession *user_model.UserSessionView,
 	return &domain.MFAVerificationStep{
 		MFAProviders: allowedProviders,
 	}, false, nil
+}
+
+// MFARequiredMetadataKey is the metadata Netzilo management sets to "true" on
+// a user who must sign in with a second factor, whatever their org's login
+// policy says (Enforce MFA on the user in the Netzilo dashboard).
+const MFARequiredMetadataKey = "netzilo.mfa_required"
+
+// userMFARequired reports whether the user carries MFARequiredMetadataKey. A
+// failing read fails the sign-in rather than letting it through without MFA.
+func (repo *AuthRequestRepo) userMFARequired(ctx context.Context, userID string) (bool, error) {
+	if repo.Query == nil {
+		return false, nil
+	}
+	metadata, err := repo.Query.GetUserMetadataByKey(ctx, false, userID, MFARequiredMetadataKey, false)
+	if zerrors.IsNotFound(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return string(metadata.Value) == "true", nil
 }
 
 func (repo *AuthRequestRepo) mfaSkippedOrSetUp(user *user_model.UserView, request *domain.AuthRequest) bool {
